@@ -300,11 +300,11 @@ class CropImage( QWidget ):
                 rnaspotDict = ut.load_dictlist(rnafilename, verbose=True)
                 for rnaspot in rnaspotDict:
                     if rnaspot.get("X") is not None:
-                        if int(rnaspot["X"]) >= crop_rect[0][0] and int(rnaspot["X"]) <= crop_rect[2][0] and \
-                           int(rnaspot["Y"]) >= crop_rect[0][1] and int(rnaspot["Y"]) <= crop_rect[2][1]:
+                        if int( float(rnaspot["X"])) >= crop_rect[0][0] and int(float(rnaspot["X"])) <= crop_rect[2][0] and \
+                           int(float(rnaspot["Y"])) >= crop_rect[0][1] and int(float(rnaspot["Y"])) <= crop_rect[2][1]:
                             ## RNA spot in the crop rectangle, keep it and adjust coordinates
-                            rnaspot["X"] = int(rnaspot["X"]) - crop_rect[0][0]
-                            rnaspot["Y"] = int(rnaspot["Y"]) - crop_rect[0][1]
+                            rnaspot["X"] = int(float(rnaspot["X"])) - crop_rect[0][0]
+                            rnaspot["Y"] = int(float(rnaspot["Y"])) - crop_rect[0][1]
                             crop_spots.append( rnaspot )
                 ## Save the cropped RNA spots
                 if len(crop_spots) > 0:

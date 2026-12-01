@@ -81,10 +81,14 @@ def test_load_rnafile_and_associate():
     mig.open_image(test_img)
     segfile = os.path.join( "src", "_tests", "files", "results", "imaris0_cells2D.tif" )
     mig.load_segmentation( segfile )
+    mig.popFromJunctions()
     rnafile = os.path.join( "src", "_tests", "files", "results", "imaris0_RNA1.csv" )
     mig.load_rnafile( rnafile, 1 )
     assert mig.rnas[1].nspots() >= 1200
 
+    nucfile = os.path.join( "src", "_tests", "files", "results", "imaris0_nuclei.tif" )
+    mig.load_segmentation_nuclei(nucfile)
+    mig.popNucleiFromMask(associate=False)
     mig.go_association( distance = 10 )
     assert len(mig.pop.association.keys()) == 20
 
@@ -94,6 +98,7 @@ def test_rna_segmentation_assign():
     mig.open_image(test_img)
     segfile = os.path.join( "src", "_tests", "files", "results", "imaris0_cells2D.tif" )
     mig.load_segmentation( segfile )
+    mig.popFromJunctions()
     mig.find_rna( 2, 1000, 250, True, None )
     assert mig.rnas[2].nspots() >= 1000
     assert mig.rnas[2].nspots() <= 2500
@@ -104,7 +109,6 @@ def test_rna_segmentation_assign():
     assert len(np.unique(mig.rnas[2].labels)) >= 40
 
 if __name__ == "__main__":
-    starting()
-    test_load_image()
-    test_nuclei_filter()
+    #test_load_rnafile_and_associate()
+    test_rna_segmentation_assign()
     print("Everything passed")
