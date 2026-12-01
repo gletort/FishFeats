@@ -40,7 +40,7 @@ def test_load_image():
     assert mig.nucstain is not None
     assert mig.should_separate() == False
 
-def test_load_segfile():
+def test_load_segfile_nucleifile():
     """ test loading from the segmentation file """
     test_img = "src/_tests/files/imaris0.ims"
     mig = mi.MainImage(talkative=True)
@@ -52,16 +52,20 @@ def test_load_segfile():
     assert mig.hasCells() == True
     assert mig.nbCells() == 58
 
-def test_load_nucleifile():
-    """ Test loading nuclei segmentation """
-    mig = mi.MainImage(talkative=True)
-    nucfile = os.path.join( ".", "_tests", "files", "results", "imaris0_nuclei.tif" )
+    nucfile = os.path.join( "src", "_tests", "files", "results", "imaris0_nuclei.tif" )
     mig.load_segmentation_nuclei(nucfile)
     assert mig.nucstain is not None
     assert mig.pop.imgnuc is not None
 
 def test_nuclei_filter():
+    test_img = "src/_tests/files/imaris0.ims"
     mig = mi.MainImage(talkative=True)
+    mig.open_image(test_img)
+    segfile = os.path.join( "src", "_tests", "files", "results", "imaris0_cells2D.tif" )
+    mig.load_segmentation( segfile )
+    mig.popFromJunctions()
+    nucfile = os.path.join( "src", "_tests", "files", "results", "imaris0_nuclei.tif" )
+    mig.load_segmentation_nuclei(nucfile)
     mig.popNucleiFromMask(associate=False)
     assert mig.hasNuclei() == True 
     assert mig.nbNuclei() == 48
@@ -70,39 +74,32 @@ def test_nuclei_filter():
     mig.filterNuclei( 100 )
     assert mig.nbNuclei() == 39
 
-def test_load_rnafile():
+def test_load_rnafile_and_associate():
+    test_img = "src/_tests/files/imaris0.ims"
     mig = mi.MainImage(talkative=True)
-    rnafile = os.path.join( ".", "_tests", "files", "results", "imaris0_RNA1.csv" )
+    mig.open_image(test_img)
+    rnafile = os.path.join( "src", "_tests", "files", "results", "imaris0_RNA1.csv" )
     mig.load_rnafile( rnafile, 1 )
     assert mig.rnas[1].nspots() >= 1200
 
-def test_association():
-    mig = mi.MainImage(talkative=True)
     mig.go_association( distance = 10 )
     assert len(mig.pop.association.keys()) == 20
 
-def test_rna_segmentation():
+def test_rna_segmentation_assign():
+    test_img = "src/_tests/files/imaris0.ims"
     mig = mi.MainImage(talkative=True)
+    mig.open_image(test_img)
     mig.find_rna( 2, 1000, 250, True, None )
     assert mig.rnas[2].nspots() >= 1000
     assert mig.rnas[2].nspots() <= 2500
     assert mig.get_rna_threshold(2) >= 3.5 
     assert mig.get_rna_threshold(2) <= 4.5 
 
-def test_rna_assignement():
-    mig = mi.MainImage(talkative=True)
     mig.assign_rna(2, "Projection", 10, 0)
     assert len(np.unique(mig.rnas[2].labels)) >= 40
 
 if __name__ == "__main__":
     starting()
     test_load_image()
-    test_junctions_separation()
-    test_load_nucleifile()
-    test_load_segfile()
     test_nuclei_filter()
-    test_association()
-    test_rna_segmentation()
-    test_rna_assignement()
-    test_load_rnafile()
     print("Everything passed")

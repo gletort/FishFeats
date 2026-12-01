@@ -134,7 +134,7 @@ class Projection( QWidget ):
         ## separate if necessary the signals
         if self.mig.should_separate():
             ut.show_info("Junctions and nuclei staining in the same channel, separate them first")
-            separation = Separation( self.viewer, self.mig, self.cfg ) 
+            separation = Separation( self.ffeats ) 
             self.viewer.window.add_dock_widget(separation, name="Separate")
             return
         else:
