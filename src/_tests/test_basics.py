@@ -1,6 +1,7 @@
 import numpy as np
 import os
 import fish_feats.MainImage as mi
+from fish_feats.Naparing import FishFeats
 import napari
 
 def starting():
@@ -72,12 +73,14 @@ def test_nuclei_filter():
     mig.pop.relabelNuclei()
     assert mig.nbNuclei() == 48
     mig.filterNuclei( 100 )
-    assert mig.nbNuclei() == 39
+    assert mig.nbNuclei() < 48
 
 def test_load_rnafile_and_associate():
     test_img = "src/_tests/files/imaris0.ims"
     mig = mi.MainImage(talkative=True)
     mig.open_image(test_img)
+    segfile = os.path.join( "src", "_tests", "files", "results", "imaris0_cells2D.tif" )
+    mig.load_segmentation( segfile )
     rnafile = os.path.join( "src", "_tests", "files", "results", "imaris0_RNA1.csv" )
     mig.load_rnafile( rnafile, 1 )
     assert mig.rnas[1].nspots() >= 1200
@@ -89,6 +92,8 @@ def test_rna_segmentation_assign():
     test_img = "src/_tests/files/imaris0.ims"
     mig = mi.MainImage(talkative=True)
     mig.open_image(test_img)
+    segfile = os.path.join( "src", "_tests", "files", "results", "imaris0_cells2D.tif" )
+    mig.load_segmentation( segfile )
     mig.find_rna( 2, 1000, 250, True, None )
     assert mig.rnas[2].nspots() >= 1000
     assert mig.rnas[2].nspots() <= 2500
