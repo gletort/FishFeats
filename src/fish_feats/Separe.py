@@ -185,13 +185,12 @@ def junctionsCoherence(img, medblur=3, quant=0.98, dsig=3, cornersig=5, ratio=0.
     qmax = np.quantile(img, quant)
     qmin = np.min(img)
     img = np.uint8( (img-qmax)/(qmax-qmin)*255 )
-    #img = cv2.normalize(src=img, dst=None, alpha=0, beta=255, norm_type=cv2.NORM_MINMAX, dtype=cv2.CV_8U)
     img = cv2.medianBlur(img,medblur)
     #img = exposure.adjust_gamma(img, 0.7)
 
     for i in range(niter):
         ## get the features: eigen values
-        cur = cv2.normalize(src=img, dst=None, alpha=0, beta=255, norm_type=cv2.NORM_MINMAX, dtype=cv2.CV_8U)
+        cur = np.uint8( normalise(img)*255 )
         eigenV = cv2.cornerEigenValsAndVecs(cur, cornersig, 3)  ## block size, eigen val and vec to edge/croner detection
         eigenV = eigenV.reshape(height, width, 3, 2)  # [[e1, e2], v1, v2]
         x1, y1 = eigenV[:,:,1,0], eigenV[:,:,1,1]
@@ -230,7 +229,7 @@ def topHat2D(img, xyrad):
 
 def removeOutliers(img, rz=2, rxy=4, threshold=50):
     ## find outliers
-    nimg = cv2.normalize(src=img, dst=None, alpha=0, beta=255, norm_type=cv2.NORM_MINMAX, dtype=cv2.CV_8U)
+    nimg = np.uint8( normalise(img)*255 )
     med = ndimage.median_filter(nimg, size=(rz,rxy,rxy) )
     outliers = nimg>(med+threshold)
     ## replace outliers by neighboring median value
@@ -243,7 +242,7 @@ def removeOutliersIn2D(img, rxy=3, threshold=50):
     resimg = np.copy(img)
     for z in range(img.shape[0]):
         zimg = img[z,]
-        nimg = cv2.normalize(src=zimg, dst=None, alpha=0, beta=255, norm_type=cv2.NORM_MINMAX, dtype=cv2.CV_8U)
+        nimg = np.uint8( normalise(zimg)*255 )
         med = ndimage.median_filter(nimg, size=(rxy,rxy) )
         outliers = nimg>(med+threshold)
         ## replace outliers by neighboring median value
@@ -255,7 +254,7 @@ def removeOutliersIn2D(img, rxy=3, threshold=50):
 def separateNucleiJunc(img, outrz=1, outrxy=6, threshold=40, edge=5, space=100, zhatrad=1, hatrad=4):
     show_info("Discriminating between nuclei and junction staining...")
     # remove background
-    img = cv2.normalize(src=img, dst=None, alpha=0, beta=255, norm_type=cv2.NORM_MINMAX, dtype=cv2.CV_8U)
+    img = np.uint8( normalise(img)*255 )
     img = removeOutliers(img, rz=outrz, rxy=outrxy, threshold=threshold)
 
     ## smooth - edge preserving

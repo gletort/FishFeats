@@ -10,13 +10,13 @@ def starting():
     init_viewer(viewer)
     
 def test_load_image():
-    test_img = "./_tests/files/imaris0.ims"
+    test_img = "src/_tests/files/imaris0.ims"
     mig = mi.MainImage(talkative=True)
     mig.open_image(test_img)
     assert mig.image is not None
     assert mig.nbchannels == 4 
     assert mig.free_channel() == 1
-    assert mig.build_filename("_end.tif") == os.path.join( ".", "_tests", "files", "results", "imaris0_end.tif" )
+    assert mig.build_filename("_end.tif") == os.path.join( "src", "_tests", "files", "results", "imaris0_end.tif" )
 
     ### read the configuration file
     import fish_feats.Configuration as cf
@@ -34,10 +34,7 @@ def test_load_image():
         paras = cfg.read_parameter_set("JunctionSeg")
         assert paras is not None
         assert "method" in paras
-
-
-def test_junctions_separation():
-    mig = mi.MainImage(talkative=True)
+    
     assert mig.should_separate() == True
     mig.separate_junctions_nuclei()
     assert mig.nucstain is not None
@@ -45,9 +42,11 @@ def test_junctions_separation():
 
 def test_load_segfile():
     """ test loading from the segmentation file """
+    test_img = "src/_tests/files/imaris0.ims"
     mig = mi.MainImage(talkative=True)
+    mig.open_image(test_img)
     assert mig.hasCells() == False
-    segfile = os.path.join( ".", "_tests", "files", "results", "imaris0_cells2D.tif" )
+    segfile = os.path.join( "src", "_tests", "files", "results", "imaris0_cells2D.tif" )
     mig.load_segmentation( segfile )
     mig.popFromJunctions()
     assert mig.hasCells() == True
