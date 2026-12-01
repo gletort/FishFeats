@@ -1770,7 +1770,7 @@ class Population:
         if method == "MixProjClosest":
             ## Mix method: near junctions, projection, below closest nuclei
             cell, dist, score = self.rna2projection(pt, distanceLim, scaleXY=scaleXY, scaleZ=scaleZ, above=above, prejuge=prejuge)
-            closcell, closdisz, closdist, score = self.rna2closestNuclei( true, pt, dlim=distanceLim, scaleXY=scaleXY, scaleZ=scaleZ, above=above, prejuge=prejuge)
+            closcell, closdisz, closdist, score = self.rna2closestNuclei( True, pt, dlim=distanceLim, scaleXY=scaleXY, scaleZ=scaleZ, above=above, prejuge=prejuge)
             score = dist
             #print("MixPrjClose score to define")
             if cell is None and closcell is None:

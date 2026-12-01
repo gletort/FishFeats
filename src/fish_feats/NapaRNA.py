@@ -1113,8 +1113,8 @@ class PointEditing(QWidget):
         unassigned = (labels==-1) + (labels==1)
         labels[unassigned] = 1
         fcolor = []
-        labels = self.layerrna.properties['label']
-        labels.flags.writeable=True
+        prop_labels = self.layerrna.properties['label']
+        prop_labels.flags.writeable=True
         scores = self.layerrna.properties['score']
         scores.flags.writeable=True
         unass = self.layerrna.properties['unassigned']
@@ -1125,7 +1125,7 @@ class PointEditing(QWidget):
             else:
                 fcolor.append( self.viewer.layers["Nuclei"].get_color(lab) )
             unass[ind] = unassigned[ind]
-            labels[ind] = lab
+            prop_labels[ind] = lab
             scores[ind] = scores[ind]
         self.layerrna.face_color = fcolor
         self.layerrna.size = self.main.spot_disp_size
